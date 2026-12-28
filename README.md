@@ -2,7 +2,8 @@
 
 Big Air and freestyle snowboarding for the 29-DoF Unitree G1 in [mjlab](https://github.com/mujocolab/mjlab) (MuJoCo Warp). The robot is strapped sideways to a board on an analytic snow slope with kickers and a 35° Big Air jump.
 
-- **Pretrained weights:** [brownian-m/SnowboardMimic](https://huggingface.co/brownian-m/SnowboardMimic) on Hugging Face
+- **Project page:** [brian-muen.github.io/snowboard-mimic](https://brian-muen.github.io/snowboard-mimic/)
+- **Pretrained weights:** [brownian-m/SnowboardMimic](https://huggingface.co/brownian-m/SnowboardMimic) on Hugging Face (iteration 26,400 on one L40: landed 384/384 held-out attempts, 349/384 clean / 91%, trained with the current snow, hand contact, and motors)
 - **Physics, motors & scoring audit:** [PHYSICS.md](PHYSICS.md)
 
 ## Tasks

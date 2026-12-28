@@ -537,6 +537,17 @@ def _solve(job):
 FIELDS = ("joint_pos", "pelvis_pos", "pelvis_quat", "grab_weight", "grab_point")
 
 
+def same_sign(quat: np.ndarray) -> np.ndarray:
+  """Flip quaternion signs along a (..., T, 4) clip so that neighbours agree.
+
+  q and -q are the same rotation, but blending one into the other passes through
+  unrelated rotations.
+  """
+  turned = (quat[..., 1:, :] * quat[..., :-1, :]).sum(-1) < 0
+  sign = np.where(np.cumsum(turned, -1) % 2, -1.0, 1.0)
+  return np.concatenate([quat[..., :1, :], quat[..., 1:, :] * sign[..., None]], -2)
+
+
 def build(path: Path = CLIP_FILE, clips=CLIPS) -> None:
   """Solve clips and write them. Clips left out keep their stored arrays."""
   solved = {c: [None] * VARIANTS for c in clips}
@@ -549,6 +560,7 @@ def build(path: Path = CLIP_FILE, clips=CLIPS) -> None:
   for clip in clips:
     for field, arrays in zip(FIELDS, zip(*solved[clip], strict=True), strict=True):
       out[f"{clip}/{field}"] = np.stack(arrays)
+    out[f"{clip}/pelvis_quat"] = same_sign(out[f"{clip}/pelvis_quat"])
     q = out[f"{clip}/joint_pos"]
     speed = np.abs(np.diff(q, axis=1)).max() / (PHASES[1] - PHASES[0])
     overlap = max(body.overlap(x) for x in q.reshape(-1, q.shape[-1]))

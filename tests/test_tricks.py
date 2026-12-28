@@ -11,7 +11,7 @@ from test_env import make
 
 from g1_snowboard import mdp
 from g1_snowboard.mdp import snow, trick_quat
-from g1_snowboard.reference import CLIP_FILE, CLIP_PARTS, CLIPS, GRABS, VARIANTS, speed_use
+from g1_snowboard.reference import CLIP_FILE, CLIP_PARTS, CLIPS, GRABS, VARIANTS, same_sign, speed_use
 from g1_snowboard.robot import _foot_in_board, make_spec
 from g1_snowboard.snow import BoardCfg, rotate
 from g1_snowboard.tricks import TRICKS
@@ -43,6 +43,17 @@ def test_variants_differ():
     for i in range(VARIANTS):
       for j in range(i):
         assert np.abs(q[i] - q[j]).max() > 0.1, clip
+
+
+def test_pelvis_rotations_blend_without_sign_flips():
+  """Mid-air starts interpolate these, so neighbours must be on the same side."""
+  d = np.load(CLIP_FILE)
+  for clip in CLIPS:
+    q = d[f"{clip}/pelvis_quat"]
+    assert ((q[:, 1:] * q[:, :-1]).sum(-1) > 0).all(), clip
+  flipped = q.copy()
+  flipped[:, 30:45] *= -1
+  np.testing.assert_array_equal(same_sign(flipped), q)
 
 
 def test_joint_speeds_are_within_the_motors():
