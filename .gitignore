@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+logs/
+*.mp4
+*.tar
+
+# Local training outputs and rendered media
+checkpoints/
+media/
+*.pt
